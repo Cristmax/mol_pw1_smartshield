@@ -58,6 +58,49 @@ A LIDAR leállítása: Ctrl+C. Újraindításkor az `obstacle_distance` értéke
 
 A teszteket a másolt csomaggal, a SmartShield munkaterületén végeztük el.
 
+
+## 2D szimuláció
+
+A smartshield_sim csomag egy 10 x 10 méteres pályán
+szimulálja a robot mozgását. A robot kezdőpozíciója
+(1, 1), sugara 0,2 méter.
+
+A robot a `/cmd_vel` topicon kapja a mozgásparancsokat,
+az `/odom` topicon pedig publikálja a pozícióját
+és sebességét.
+
+## A szimuláció indítása
+
+Az első WSL terminálban:
+
+```bash
+source /opt/ros/lyrical/setup.bash
+source ~/smartshield_ws/install/setup.bash
+ros2 run smartshield_sim simulator_2d
+```
+
+A második WSL terminálban a robot mozgatása:
+
+```bash
+source /opt/ros/lyrical/setup.bash
+source ~/smartshield_ws/install/setup.bash
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5}}"
+```
+
+A robot megállítása:
+
+```bash
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{}"
+```
+
+A robot pozíciójának lekérdezése:
+
+```bash
+ros2 topic echo /odom --once
+```
+
+
 ## Eredeti projekt
 
 A kiinduló kisbeadandó: https://github.com/Cristmax/mol_pw1_lidar
+
