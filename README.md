@@ -339,6 +339,87 @@ source ~/smartshield_ws/install/setup.bash
 python3 ~/smartshield_ws/tests/test_navigation.py
 ```
 
+## Mozgásvezérlés és biztonsági felügyelet
+
+A motion_controller node a navigátor által küldött
+sebességparancsokat ellenőrzi, és figyelembe veszi
+a geometriai LIDAR és a kockázatbecslő adatait.
+
+A navigátor a /cmd_vel_raw topicra publikál.
+A mozgásvezérlő az ellenőrzött sebességparancsokat
+a /cmd_vel topicra továbbítja.
+
+A biztonsági rendszer sebességkorlátozást,
+gyorsuláskorlátozást, akadálytávolság-függő
+lassítást és vészmegállást valósít meg.
+
+Hiányzó érzékelési adatok vagy megszakadó
+navigációs adatfolyam esetén megállási
+parancsot ad.
+
+## Biztonsági paraméterek
+
+| Paraméter | Érték |
+| --- | --- |
+| Maximális lineáris sebesség | 0,5 m/s |
+| Maximális szögsebesség | 1,0 rad/s |
+| Maximális gyorsulás | 0,4 m/s2 |
+| Névleges lassulás | 0,8 m/s2 |
+| Modellezett reakcióidő | 0,3 s |
+| Minimális szabad távolság | 0,12 m |
+| Parancsidőtúllépés | 0,5 s |
+| Érzékelési időtúllépés | 0,5 s |
+
+## A biztonsági mozgásvezérlő indítása
+
+```bash
+source ~/smartshield_ws/install/setup.bash
+ros2 run smartshield_sim motion_controller
+```
+
+## Vészmegállás
+
+A vészmegállás aktiválása:
+
+```bash
+ros2 topic pub --once /emergency_stop std_msgs/msg/Bool "{data: true}"
+```
+
+A vészmegállás feloldása:
+
+```bash
+ros2 topic pub --once /emergency_stop std_msgs/msg/Bool "{data: false}"
+```
+
+## Biztonsági topicok
+
+| Topic | Tartalom |
+| --- | --- |
+| /cmd_vel_raw | Navigációs sebességjavaslat |
+| /cmd_vel | Ellenőrzött sebességparancs |
+| /emergency_stop | Vészmegállás |
+| /safety_status | Biztonsági állapot |
+| /collision_detected | Megakadályozott ütközési esemény |
+
+## Szimulátoroldali biztonság
+
+A szimulátor parancsidőtúllépést alkalmaz,
+így megszakadó sebességparancsok esetén
+automatikusan megállítja a robotot.
+
+Az ütközésvizsgálat kisebb mozgási
+részlépésekben történik.
+
+Az ütközési kísérletek külön ROS 2 topicon
+kerülnek publikálásra.
+
+## Biztonsági tesztprogram
+
+```bash
+source ~/smartshield_ws/install/setup.bash
+python3 ~/smartshield_ws/tests/test_safety.py
+```
+
 ## Eredeti projekt
 
 A kiinduló kisbeadandó: https://github.com/Cristmax/mol_pw1_lidar

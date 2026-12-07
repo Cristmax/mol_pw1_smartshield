@@ -125,7 +125,7 @@ class AutonomousNavigator(Node):
         self.cmd_publisher = (
             self.create_publisher(
                 Twist,
-                '/cmd_vel',
+                '/cmd_vel_raw',
                 10
             )
         )
