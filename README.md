@@ -210,6 +210,65 @@ A tesztprogram indítása:
 python3 ~/smartshield_ws/tests/test_lidar.py
 ```
 
+## Kockázat- és bizonytalanságbecslés
+
+A risk_estimator node a geometriai LIDAR mérési
+adatai alapján számítja ki a robot környezetének
+kockázati értékeit.
+
+A kockázatbecslés figyelembe veszi az akadályok
+távolságát, a hiányzó mérések arányát és a mérések
+időbeli ingadozását.
+
+A robot környezete öt mérési szektorra van osztva:
+első, bal, jobb, bal hátsó és jobb hátsó szektor.
+
+## Kockázati állapotok
+
+| Kockázati érték | Állapot |
+| --- | --- |
+| 0,00 - 0,25 alatt | BIZTONSÁGOS |
+| 0,25 - 0,50 alatt | FIGYELEM |
+| 0,50 - 0,75 alatt | VESZÉLY |
+| 0,75 - 1,00 | KRITIKUS |
+
+Teljes mérési adatkiesés vagy a LIDAR adatfolyam
+megszakadása esetén a kockázati érték 1,0.
+
+## A kockázatbecslő indítása
+
+```bash
+source ~/smartshield_ws/install/setup.bash
+ros2 run smartshield_sim risk_estimator
+```
+
+## Kockázatbecslési topicok
+
+| Topic | Tartalom |
+| --- | --- |
+| /risk_assessment | Részletes szektoronkénti adatok |
+| /risk_level | Az első szektor kockázati értéke |
+
+## Grafikus kockázatmegjelenítés
+
+A grafikus felület megjeleníti a robot aktuális
+kockázati állapotát, a mérési bizonytalanságot
+és az öt mérési szektor kockázati értékeit.
+
+A robot színe az első szektor kockázatától függ.
+
+## A kockázatbecslés tesztelése
+
+Az automatikus tesztprogram indítása:
+
+```bash
+source ~/smartshield_ws/install/setup.bash
+python3 ~/smartshield_ws/tests/test_risk_model.py
+```
+
+A tesztprogram ellenőrzi a távolságalapú kockázatot,
+a mérési bizonytalanságot, a kockázati állapotokat,
+a részleges és teljes adatkiesés kezelését.
 
 
 ## Eredeti projekt
