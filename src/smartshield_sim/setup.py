@@ -23,9 +23,10 @@ setup(
             'pytest',
         ],
     },
-    entry_points={
+        entry_points={
         'console_scripts': [
-             'simulator_2d = smartshield_sim.simulator_2d:main',
+            'simulator_2d = smartshield_sim.simulator_2d:main',
+            'visualizer_2d = smartshield_sim.visualizer_2d:main',
         ],
     },
 )

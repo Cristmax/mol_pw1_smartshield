@@ -56,8 +56,6 @@ A LIDAR leállítása: Ctrl+C. Újraindításkor az `obstacle_distance` értéke
 | 1,5 m | FIGYELEM | Sikeres |
 | 5,0 m | SZABAD | Sikeres |
 
-A teszteket a másolt csomaggal, a SmartShield munkaterületén végeztük el.
-
 
 ## 2D szimuláció
 
@@ -121,8 +119,22 @@ A robot megállt az akadály előtt, behatolás nélkül.
 A szimuláció a megállást követően is működött.
 Az ütközéskezelést 0,5 m/s sebességnél ellenőriztük.
 
-A következő fejlesztési lépés a szimuláció grafikus
-megjelenítése.
+```bash
+source ~/smartshield_ws/install/setup.bash
+ros2 run smartshield_sim visualizer_2d
+```
+
+## Elvégzett vizualizációs tesztek
+
+| Vizsgált funkció | Eredmény |
+| --- | --- |
+| Grafikus ablak megjelenítése | Sikeres |
+| Robot pozíciójának követése | Sikeres |
+| Robot irányának megjelenítése | Sikeres |
+| Megtett útvonal megjelenítése | Sikeres |
+| Megállás az akadály előtt | Sikeres |
+| Folyamatos grafikus működés | Sikeres |
+
 
 ## Eredeti projekt
 
