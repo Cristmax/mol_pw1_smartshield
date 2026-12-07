@@ -28,6 +28,9 @@ class AutonomousNavigator(Node):
         super().__init__('autonomous_navigator')
 
         # Navigációs paraméterek
+        self.declare_parameter('risk_aware', True)
+        self.risk_aware = self.get_parameter('risk_aware').value
+
         self.declare_parameter('goal_x', 9.0)
         self.declare_parameter('goal_y', 9.0)
         self.declare_parameter('max_linear_speed', 0.4)
@@ -496,6 +499,9 @@ class AutonomousNavigator(Node):
             self.stop('NINCS_BIZTONSAGOS_IRANY')
             return
 
+        if not self.risk_aware:
+            selected_angle = target_angle
+
         # A lokális eltérés korlátozása
         # az útvonal követhetősége érdekében
         offset = normalize_angle(
@@ -562,6 +568,9 @@ class AutonomousNavigator(Node):
             * risk_factor
             * uncertainty_factor
         )
+
+        if not self.risk_aware:
+            linear_speed = self.max_linear_speed
 
         # Lassítás az útvonalpont közelében
         linear_speed = min(

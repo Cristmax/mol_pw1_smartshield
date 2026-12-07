@@ -420,6 +420,84 @@ source ~/smartshield_ws/install/setup.bash
 python3 ~/smartshield_ws/tests/test_safety.py
 ```
 
+## Teljes rendszerindítás
+
+A SmartShield rendszer ROS 2 launch fájl segítségével
+egyetlen paranccsal elindítható.
+
+```bash
+source ~/smartshield_ws/install/setup.bash
+ros2 launch smartshield_sim smartshield.launch.py
+```
+
+A launch fájl elindítja a szimulátort, a geometriai
+LIDAR-t, a kockázatbecslőt, az autonóm navigátort,
+a biztonsági mozgásvezérlőt, a grafikus felületet
+és a teljesítményértékelő node-ot.
+
+## Végleges grafikus megjelenítés
+
+A grafikus felület megjeleníti a robot pozícióját,
+irányát, sebességét, a LIDAR sugarait, a tervezett
+útvonalat, a ténylegesen megtett utat és a célpozíciót.
+
+A felület a navigációs állapotot, a biztonsági
+állapotot, a kockázati értéket és a mérési
+bizonytalanságot is megjeleníti.
+
+## Kvantitatív teljesítményértékelés
+
+Az evaluation_node automatikusan gyűjti a navigációs
+és biztonsági adatokat.
+
+A mérés során rögzítésre kerül a menetidő, a megtett
+út hossza, a robot sebessége, a kockázat, a mérési
+bizonytalanság, a minimális geometriai szabad távolság
+és a megakadályozott ütközési események száma.
+
+Az eredmények CSV fájlokba kerülnek mentésre.
+
+## Navigációs üzemmódok
+
+A rendszer referencia és kockázattudatos
+üzemmódban is futtatható.
+
+A referenciaüzemmód nem alkalmaz kockázatalapú
+irányválasztást és folyamatos kockázatfüggő
+sebességcsökkentést.
+
+Mindkét üzemmódban működik a geometriai
+akadályelkerülés és a biztonsági felügyelet.
+
+## Tesztkörnyezetek
+
+| Környezet | Mérési zaj | Adatkiesés |
+| --- | --- | --- |
+| Ideális | 0,0 m | 0% |
+| Enyhén bizonytalan | 0,05 m | 5% |
+| Erősen bizonytalan | 0,1 m | 25% |
+
+## Automatikus tesztsorozat
+
+```bash
+~/smartshield_ws/scripts/run_benchmark.sh 3
+```
+
+A script mindkét navigációs üzemmódot három
+különböző érzékelési környezetben vizsgálja.
+
+## Az eredmények kiértékelése
+
+```bash
+python3 ~/smartshield_ws/scripts/evaluate_results.py
+```
+
+Az összesített mérési eredményeket a results
+könyvtár tartalmazza.
+
+Az összehasonlító diagramok a results/diagrams
+könyvtárban találhatók.
+
 ## Eredeti projekt
 
 A kiinduló kisbeadandó: https://github.com/Cristmax/mol_pw1_lidar

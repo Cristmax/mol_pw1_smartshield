@@ -31,6 +31,9 @@ class MotionController(Node):
     def __init__(self):
         super().__init__('motion_controller')
 
+        self.declare_parameter('risk_aware', True)
+        self.risk_aware = self.get_parameter('risk_aware').value
+
         self.dt = 0.1
         self.data_timeout = 0.5
         self.command_timeout = 0.5
@@ -364,6 +367,9 @@ class MotionController(Node):
             risk,
             uncertainty
         )
+
+        if not self.risk_aware:
+            risk_speed = 0.5
 
         target_linear = min(
             linear,
