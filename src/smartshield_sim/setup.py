@@ -23,12 +23,13 @@ setup(
             'pytest',
         ],
     },
-               entry_points={
+                   entry_points={
         'console_scripts': [
             'simulator_2d = smartshield_sim.simulator_2d:main',
             'visualizer_2d = smartshield_sim.visualizer_2d:main',
             'geometric_lidar = smartshield_sim.geometric_lidar:main',
             'risk_estimator = smartshield_sim.risk_estimator:main',
+            'autonomous_navigator = smartshield_sim.autonomous_navigator:main',
         ],
     },
     
