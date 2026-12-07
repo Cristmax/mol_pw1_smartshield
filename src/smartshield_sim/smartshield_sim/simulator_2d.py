@@ -4,7 +4,15 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
-
+from smartshield_sim.world_config import (
+    WORLD_WIDTH,
+    WORLD_HEIGHT,
+    START_X,
+    START_Y,
+    START_THETA,
+    ROBOT_RADIUS,
+    OBSTACLES
+)
 
 class Simulator2D(Node):
 
@@ -12,23 +20,19 @@ class Simulator2D(Node):
         super().__init__('simulator_2d')
 
         # Pálya mérete méterben
-        self.world_width = 10.0
-        self.world_height = 10.0
+        self.world_width = WORLD_WIDTH
+        self.world_height = WORLD_HEIGHT
 
-        # Akadályok (x, y, szélesség, magasság)
-        self.obstacles = [
-            (3.0, 2.0, 2.0, 2.0),
-            (6.0, 3.0, 2.0, 3.0),
-            (2.0, 7.0, 3.0, 1.0),
-        ]
+        # Akadályok
+        self.obstacles = OBSTACLES
 
         # Robot kezdőpozíciója
-        self.x = 1.0
-        self.y = 1.0
-        self.theta = 0.0
+        self.x = START_X
+        self.y = START_Y
+        self.theta = START_THETA
 
         # Robot sugara
-        self.robot_radius = 0.2
+        self.robot_radius = ROBOT_RADIUS
 
         # Sebességek
         self.linear_velocity = 0.0

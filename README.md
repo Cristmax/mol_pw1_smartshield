@@ -135,6 +135,82 @@ ros2 run smartshield_sim visualizer_2d
 | Megállás az akadály előtt | Sikeres |
 | Folyamatos grafikus működés | Sikeres |
 
+## Geometriai alapú virtuális LIDAR
+
+A szimulátor, a grafikus megjelenítés és a geometriai
+LIDAR közös pályakonfigurációt használ.
+
+A ray_casting.py a robot pozíciója, iránya, a pályahatárok
+és az akadályok geometriája alapján számítja ki a
+LIDAR mérési távolságait.
+
+A geometric_lidar node az /odom topic alapján számítja
+ki a távolságértékeket, majd a /scan topicra publikálja
+azokat LaserScan üzenetek formájában.
+
+## A geometriai LIDAR paraméterei
+
+| Paraméter | Érték |
+| --- | --- |
+| Látómező | 360 fok |
+| Szögfelbontás | 1 fok |
+| Mérési pontok száma | 361 |
+| Minimális mérési távolság | 0,1 m |
+| Maximális mérési távolság | 5,0 m |
+| Publikálási frekvencia | 10 Hz |
+
+## Mérési zaj és adatkiesés
+
+A LIDAR Gauss-eloszlású mérési zaj és véletlenszerű
+adatkiesés szimulálására is alkalmas.
+
+A noise_std paraméter a mérési zaj szórását,
+a dropout_probability paraméter pedig az adatkiesés
+valószínűségét határozza meg.
+
+A hiányzó méréseket NaN értékek jelölik.
+
+## A geometriai LIDAR indítása
+
+```bash
+source ~/smartshield_ws/install/setup.bash
+ros2 run smartshield_sim geometric_lidar
+```
+
+Indítás mérési zajjal és adatkieséssel:
+
+```bash
+ros2 run smartshield_sim geometric_lidar --ros-args -p noise_std:=0.05 -p dropout_probability:=0.05
+```
+
+## LIDAR grafikus megjelenítése
+
+A visualizer_2d node az /odom és /scan topicok alapján
+jeleníti meg a robot pozícióját, irányát, útvonalát,
+a LIDAR sugarait és a mérési végpontokat.
+
+## Elvégzett geometriai LIDAR tesztek
+
+| Mérési irány | Elvárt érték | Mért érték | Eredmény |
+| --- | --- | --- | --- |
+| Előre | 5,0 m | 5,0 m | Sikeres |
+| Balra | 5,0 m | 5,0 m | Sikeres |
+| Hátra | 1,0 m | 1,0 m | Sikeres |
+| Jobbra | 1,0 m | 1,0 m | Sikeres |
+| Átlósan | 2,8284 m | 2,8284 m | Sikeres |
+
+A publikálási frekvencia mért értéke 10,017 Hz.
+A LaserScan üzenet 361 mérési értéket tartalmazott.
+
+## Mérési zaj és adatkiesés tesztelése
+
+A tesztprogram indítása:
+
+```bash
+python3 ~/smartshield_ws/tests/test_lidar.py
+```
+
+
 
 ## Eredeti projekt
 

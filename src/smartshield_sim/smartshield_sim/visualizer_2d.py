@@ -3,9 +3,21 @@ import math
 import rclpy
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
+from sensor_msgs.msg import LaserScan
 
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Circle
+from matplotlib.collections import LineCollection
+
+from smartshield_sim.world_config import (
+    WORLD_WIDTH,
+    WORLD_HEIGHT,
+    START_X,
+    START_Y,
+    START_THETA,
+    ROBOT_RADIUS,
+    OBSTACLES
+)
 
 
 class Visualizer2D(Node):
@@ -13,32 +25,41 @@ class Visualizer2D(Node):
     def __init__(self):
         super().__init__('visualizer_2d')
 
-        # Pálya mérete
-        self.world_width = 10.0
-        self.world_height = 10.0
-
-        # Akadályok
-        self.obstacles = [
-            (3.0, 2.0, 2.0, 2.0),
-            (6.0, 3.0, 2.0, 3.0),
-            (2.0, 7.0, 3.0, 1.0),
-        ]
+        # Pálya és akadályok
+        self.world_width = WORLD_WIDTH
+        self.world_height = WORLD_HEIGHT
+        self.obstacles = OBSTACLES
 
         # Robot adatai
-        self.x = 1.0
-        self.y = 1.0
-        self.theta = 0.0
-        self.robot_radius = 0.2
+        self.x = START_X
+        self.y = START_Y
+        self.theta = START_THETA
+        self.robot_radius = ROBOT_RADIUS
 
         # Megtett útvonal
         self.path_x = []
         self.path_y = []
 
-        # Feliratkozás az odometria topicra
+        # LIDAR mérési adatok
+        self.scan_ranges = []
+        self.scan_angle_min = 0.0
+        self.scan_angle_increment = 0.0
+        self.scan_range_min = 0.1
+        self.scan_range_max = 5.0
+
+        # Odometriai feliratkozás
         self.subscription = self.create_subscription(
             Odometry,
             '/odom',
             self.odom_callback,
+            10
+        )
+
+        # LIDAR feliratkozás
+        self.scan_subscription = self.create_subscription(
+            LaserScan,
+            '/scan',
+            self.scan_callback,
             10
         )
 
@@ -61,8 +82,81 @@ class Visualizer2D(Node):
 
         self.theta = 2.0 * math.atan2(z, w)
 
-        self.path_x.append(self.x)
-        self.path_y.append(self.y)
+        # Új pozíció eltárolása
+        if not self.path_x or (
+            self.x != self.path_x[-1]
+            or self.y != self.path_y[-1]
+        ):
+            self.path_x.append(self.x)
+            self.path_y.append(self.y)
+
+    def scan_callback(self, msg):
+
+        self.scan_ranges = list(msg.ranges)
+        self.scan_angle_min = msg.angle_min
+        self.scan_angle_increment = msg.angle_increment
+        self.scan_range_min = msg.range_min
+        self.scan_range_max = msg.range_max
+
+    def draw_lidar(self):
+
+        segments = []
+        points_x = []
+        points_y = []
+
+        for i, distance in enumerate(self.scan_ranges):
+
+            # Érvénytelen mérések kihagyása
+            if not math.isfinite(distance):
+                continue
+
+            if not (
+                self.scan_range_min
+                <= distance
+                <= self.scan_range_max
+            ):
+                continue
+
+            # Sugár globális iránya
+            angle = (
+                self.theta
+                + self.scan_angle_min
+                + i * self.scan_angle_increment
+            )
+
+            # Sugár végpontja
+            end_x = self.x + distance * math.cos(angle)
+            end_y = self.y + distance * math.sin(angle)
+
+            segments.append([
+                (self.x, self.y),
+                (end_x, end_y)
+            ])
+
+            # Érzékelt pontok
+            if distance < self.scan_range_max:
+                points_x.append(end_x)
+                points_y.append(end_y)
+
+        # LIDAR sugarak kirajzolása
+        collection = LineCollection(
+            segments,
+            colors='green',
+            linewidths=0.5,
+            alpha=0.2
+        )
+
+        self.ax.add_collection(collection)
+
+        # Mérési végpontok
+        self.ax.scatter(
+            points_x,
+            points_y,
+            color='green',
+            s=5,
+            alpha=0.8,
+            label='LIDAR mérési pontok'
+        )
 
     def draw_world(self):
 
@@ -72,13 +166,14 @@ class Visualizer2D(Node):
         self.ax.set_xlim(0, self.world_width)
         self.ax.set_ylim(0, self.world_height)
         self.ax.set_aspect('equal')
-        self.ax.set_title('SmartShield - 2D szimuláció')
+        self.ax.set_title('SmartShield - Geometriai LIDAR')
         self.ax.set_xlabel('X (m)')
         self.ax.set_ylabel('Y (m)')
         self.ax.grid(True)
 
         # Akadályok megjelenítése
         for ox, oy, width, height in self.obstacles:
+
             obstacle = Rectangle(
                 (ox, oy),
                 width,
@@ -86,25 +181,32 @@ class Visualizer2D(Node):
                 color='red',
                 alpha=0.5
             )
+
             self.ax.add_patch(obstacle)
 
-        # Megtett útvonal megjelenítése
+        # LIDAR megjelenítése
+        self.draw_lidar()
+
+        # Megtett útvonal
         self.ax.plot(
             self.path_x,
             self.path_y,
             'b--',
-            linewidth=1
+            linewidth=1,
+            label='Megtett útvonal'
         )
 
         # Robot megjelenítése
         robot = Circle(
             (self.x, self.y),
             self.robot_radius,
-            color='blue'
+            color='blue',
+            zorder=5
         )
+
         self.ax.add_patch(robot)
 
-        # Robot irányának megjelenítése
+        # Robot iránya
         self.ax.arrow(
             self.x,
             self.y,
@@ -112,21 +214,44 @@ class Visualizer2D(Node):
             0.4 * math.sin(self.theta),
             head_width=0.15,
             head_length=0.15,
-            color='blue'
+            color='blue',
+            zorder=6
         )
+
+        # Robot aktuális pozíciója
+        self.ax.text(
+            0.02,
+            0.98,
+            f'X: {self.x:.2f} m\n'
+            f'Y: {self.y:.2f} m\n'
+            f'Irány: {math.degrees(self.theta) % 360:.1f}°',
+            transform=self.ax.transAxes,
+            verticalalignment='top'
+        )
+
+        self.ax.legend(loc='upper right')
 
         self.fig.canvas.draw_idle()
         plt.pause(0.01)
 
 
 def main(args=None):
-    rclpy.init(args=args)
 
+    rclpy.init(args=args)
     node = Visualizer2D()
 
     try:
-        while rclpy.ok() and plt.fignum_exists(node.fig.number):
-            rclpy.spin_once(node, timeout_sec=0.1)
+        while (
+            rclpy.ok()
+            and plt.fignum_exists(node.fig.number)
+        ):
+
+            # Több üzenet feldolgozása rajzolás előtt
+            for _ in range(10):
+                if not rclpy.ok():
+                    break
+                rclpy.spin_once(node, timeout_sec=0.0)
+
             node.draw_world()
 
     except KeyboardInterrupt:
