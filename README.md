@@ -270,6 +270,74 @@ A tesztprogram ellenőrzi a távolságalapú kockázatot,
 a mérési bizonytalanságot, a kockázati állapotokat,
 a részleges és teljes adatkiesés kezelését.
 
+## Kockázattudatos autonóm navigáció
+
+Az autonomous_navigator node a robot önálló
+navigációját valósítja meg.
+
+A globális útvonaltervezés A* algoritmussal történik.
+Az útvonaltervezés figyelembe veszi a pályahatárokat,
+az akadályokat, a robot sugarát és a biztonsági
+távolságot.
+
+A lokális navigáció a geometriai LIDAR és a
+kockázatbecslő adatai alapján választ haladási
+irányt és sebességet.
+
+A robot a kockázat és a mérési bizonytalanság
+növekedése esetén csökkenti a sebességét.
+
+Nagyfokú adatkiesés vagy az érzékelési adatfolyam
+megszakadása esetén a navigátor megállási
+parancsot ad.
+
+## Navigációs paraméterek
+
+| Paraméter | Érték |
+| --- | --- |
+| Kezdőpozíció | (1; 1) m |
+| Alapértelmezett célpozíció | (9; 9) m |
+| A* rácsfelbontás | 0,25 m |
+| Biztonsági távolság | 0,25 m |
+| Maximális lineáris sebesség | 0,4 m/s |
+| Maximális szögsebesség | 0,8 rad/s |
+| Célpozíció toleranciája | 0,15 m |
+
+## Az autonóm navigáció indítása
+
+A szimulátor, a geometriai LIDAR és a
+kockázatbecslő mellett külön terminálban:
+
+```bash
+source ~/smartshield_ws/install/setup.bash
+ros2 run smartshield_sim autonomous_navigator
+```
+
+Másik célpozíció megadása:
+
+```bash
+ros2 run smartshield_sim autonomous_navigator --ros-args -p goal_x:=8.5 -p goal_y:=1.5
+```
+
+## Navigációs topicok
+
+| Topic | Tartalom |
+| --- | --- |
+| /odom | Robot pozíciója |
+| /scan | LIDAR mérési adatok |
+| /risk_assessment | Kockázati adatok |
+| /cmd_vel | Mozgásvezérlési parancsok |
+| /planned_path | Tervezett útvonal |
+| /navigation_status | Navigációs állapot |
+
+## Az autonóm navigáció tesztelése
+
+Az automatikus tesztprogram indítása:
+
+```bash
+source ~/smartshield_ws/install/setup.bash
+python3 ~/smartshield_ws/tests/test_navigation.py
+```
 
 ## Eredeti projekt
 
