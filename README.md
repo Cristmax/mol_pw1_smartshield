@@ -99,6 +99,30 @@ A robot pozíciójának lekérdezése:
 ros2 topic echo /odom --once
 ```
 
+## Akadályok és ütközéskezelés
+
+A 2D szimulációs pályán három téglalap alakú akadály került
+elhelyezésre. A szimulátor a robot sugarának figyelembevételével
+ellenőrzi a következő pozíciót, és ütközésveszély esetén
+leállítja a robot lineáris mozgását.
+
+## Elvégzett ütközéskezelési teszt
+
+| Vizsgált paraméter | Mért érték |
+| --- | --- |
+| Kezdőpozíció | (1,0; 1,0) m |
+| Haladási sebesség | 0,5 m/s |
+| Megállási pozíció | (2,779; 2,019) m |
+| Robot és akadály közötti rés | 0,021 m |
+| Megállás utáni sebesség | 0,0 m/s |
+| Teszt eredménye | Sikeres |
+
+A robot megállt az akadály előtt, behatolás nélkül.
+A szimuláció a megállást követően is működött.
+Az ütközéskezelést 0,5 m/s sebességnél ellenőriztük.
+
+A következő fejlesztési lépés a szimuláció grafikus
+megjelenítése.
 
 ## Eredeti projekt
 

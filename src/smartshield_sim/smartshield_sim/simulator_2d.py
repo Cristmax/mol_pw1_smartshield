@@ -15,6 +15,13 @@ class Simulator2D(Node):
         self.world_width = 10.0
         self.world_height = 10.0
 
+        # Akadályok (x, y, szélesség, magasság)
+        self.obstacles = [
+            (3.0, 2.0, 2.0, 2.0),
+            (6.0, 3.0, 2.0, 3.0),
+            (2.0, 7.0, 3.0, 1.0),
+        ]
+
         # Robot kezdőpozíciója
         self.x = 1.0
         self.y = 1.0
@@ -56,6 +63,26 @@ class Simulator2D(Node):
         self.linear_velocity = msg.linear.x
         self.angular_velocity = msg.angular.z
 
+    def check_collision(self, x, y):
+
+        for ox, oy, width, height in self.obstacles:
+
+            # Az akadály robothoz legközelebbi pontja
+            closest_x = max(ox, min(x, ox + width))
+            closest_y = max(oy, min(y, oy + height))
+
+            # Távolság a robot középpontjától
+            distance = math.hypot(
+                x - closest_x,
+                y - closest_y
+            )
+
+            # Ütközés ellenőrzése
+            if distance <= self.robot_radius:
+                return True
+
+        return False
+
     def update_simulation(self):
 
         # Robot irányának frissítése
@@ -71,15 +98,25 @@ class Simulator2D(Node):
         )
 
         # Pályahatárok ellenőrzése
-        self.x = max(
+        new_x = max(
             self.robot_radius,
             min(self.world_width - self.robot_radius, new_x)
         )
 
-        self.y = max(
+        new_y = max(
             self.robot_radius,
             min(self.world_height - self.robot_radius, new_y)
         )
+
+        # Ütközés ellenőrzése
+        if self.check_collision(new_x, new_y):
+            self.linear_velocity = 0.0
+            self.get_logger().warning(
+                'Ütközésveszély! Robot megállt.'
+            )
+        else:
+            self.x = new_x
+            self.y = new_y
 
         # Odometry üzenet létrehozása
         msg = Odometry()
