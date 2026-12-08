@@ -961,6 +961,49 @@ smartshield_ws/
 └── README.md
 ```
 
+## A működő rendszer bemutatása
+
+![SmartShield szimuláció](docs/images/simulation.png)
+
+## Teljesítménymérési diagramok
+
+### Sikeres célba érkezések aránya
+
+![Sikeresség](results/diagrams/success_rate.png)
+
+### Átlagos menetidő
+
+![Menetidő](results/diagrams/duration.png)
+
+### Megtett út hossza
+
+![Úthossz](results/diagrams/path_length.png)
+
+### Átlagsebesség
+
+![Átlagsebesség](results/diagrams/speed.png)
+
+### Minimális geometriai szabad távolság
+
+![Szabad távolság](results/diagrams/clearance.png)
+
+### Átlagos kockázati érték
+
+![Kockázat](results/diagrams/risk.png)
+
+### Átlagos mérési bizonytalanság
+
+![Bizonytalanság](results/diagrams/uncertainty.png)
+
+### Kritikus kockázati állapot aránya
+
+![Kritikus kockázat](results/diagrams/critical_risk.png)
+
+### Megakadályozott ütközési események
+
+![Ütközési események](results/diagrams/collisions.png)
+
+
 ## Kiinduló projekt
 
 A nagybeadandó alapját a korábban elkészített
